@@ -1,0 +1,256 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nuestra Historia 💙</title>
+
+<style>
+
+/* ===== BOTÓN JUGAR ===== */
+.btnJugar{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    padding:12px 28px;
+    background:#AED6F1;
+    color:#2b4c7e;
+    text-decoration:none;
+    border-radius:25px;
+    font-size:18px;
+    font-weight:bold;
+    box-shadow:0 0 15px rgba(90,160,255,0.4);
+    z-index:10;
+
+    opacity:0;
+    pointer-events:none;
+    transition:0.5s ease;
+}
+
+.btnJugar:hover{
+    background:#85C1E9;
+    transform:translate(-50%,-50%) scale(1.1);
+}
+
+.mostrarBtn{
+    opacity:1;
+    pointer-events:auto;
+}
+
+body{
+    margin:0;
+    height:100vh;
+    font-family:'Segoe UI', cursive;
+    overflow:hidden;
+    position:relative;
+    background: linear-gradient(to top, #a8d0f0 0%, #ffffff 100%);
+}
+
+/* ===== CONTENEDOR GENERAL ===== */
+.wrapper{
+    position:absolute;
+    width:100%;
+    height:100%;
+}
+
+/* 💓 LATIDO REALISTA (doble pulso) */
+@keyframes latido{
+    0%   { transform: scale(1); }
+    15%  { transform: scale(1.06); }
+    30%  { transform: scale(1); }
+    45%  { transform: scale(1.04); }
+    60%  { transform: scale(1); }
+    100% { transform: scale(1); }
+}
+
+.latido{
+    animation:latido 1.6s infinite ease-in-out;
+}
+
+/* ===== PERSONAJE ===== */
+.character{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:260px;
+    transition:2s ease;
+}
+
+.moveCharacter{
+    left:75%;
+}
+
+/* ===== TARJETA ===== */
+.card{
+    position:absolute;
+    left:-500px;
+    top:50%;
+    transform:translateY(-50%);
+    width:250px;
+    padding:25px;
+    background:rgba(255,255,255,0.85);
+    border-radius:20px;
+    backdrop-filter:blur(6px);
+    transition:2s ease;
+    text-align:center;
+}
+
+.moveCard{
+    left:12%;
+}
+
+.star{
+    position:absolute;
+    width:55px;
+    height:55px;
+    background:#fff3b0;
+    border-radius:50%;
+    top:-18px;
+    right:-18px;
+    box-shadow:0 0 20px rgba(255,240,150,0.9);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:22px;
+}
+
+.love{
+    font-style:italic;
+    font-size:15px;
+    line-height:1.5;
+    color:#2b4c7e;
+}
+
+/* ===== TEXTO + TIEMPO (MISMO LATIDO) ===== */
+.bottomText{
+    position:absolute;
+    bottom:40px;
+    width:100%;
+    text-align:center;
+    font-size:18px;
+    color:#2b4c7e;
+    animation:latido 1.6s infinite ease-in-out;
+}
+
+.time{
+    margin-top:8px;
+    font-weight:bold;
+    transition:0.2s;
+}
+
+/* ✨ Brillo sincronizado */
+.flash{
+    text-shadow:0 0 14px #5fa8ff;
+}
+
+/* ===== ESTRELLAS FUGACES ===== */
+.starRain{
+    position:absolute;
+    top:-10px;
+    width:3px;
+    height:3px;
+    background:white;
+    border-radius:50%;
+    opacity:0.9;
+    box-shadow:0 0 10px white;
+    animation:fall linear forwards;
+}
+
+@keyframes fall{
+    to{
+        transform:translateY(100vh);
+        opacity:0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<audio autoplay loop id="musica">
+  <source src="Billie eilish.mp4" type="audio/mp4">
+</audio>
+
+<div class="wrapper latido" id="wrapper">
+
+    <img src="CUTE OSO.jpg" class="character" id="character">
+
+    <div class="card" id="card">
+        <div class="star">⭐</div>
+        <div class="love">
+            Feliz cumpleaños mi niña, espero que los siguientes vivas feliz y tranquila, 
+            sin problemas o preocupaciones y recuerda que siempre estaré para ti siempre.
+            Estoy muy orgullosa de ti, de lo valiente que eres, de que a pesar de todo siempre sonríes.
+            <br><br>
+            TE AMO CON MI ALMA BEBÉ 💙
+        </div>
+    </div>
+
+</div>
+
+<div class="bottomText">
+    <div>
+        Nuestra historia de amor volvió a seguir desde hace:
+    </div>
+    <div class="time" id="contador"></div>
+</div>
+
+<!-- BOTÓN -->
+<a href="game.html" class="btnJugar">🎮 Jugar</a>
+
+<script>
+
+/* Movimiento inicial */
+setTimeout(()=>{
+    document.getElementById("card").classList.add("moveCard");
+    document.getElementById("character").classList.add("moveCharacter");
+    iniciarEstrellas();
+
+    setTimeout(()=>{
+        document.querySelector(".btnJugar").classList.add("mostrarBtn");
+    },2000);
+
+},800);
+
+/* ⏳ Tiempo real */
+function actualizarTiempo(){
+    const fechaInicio = new Date("2025-07-07T00:00:00");
+    const ahora = new Date();
+    let diferencia = ahora - fechaInicio;
+
+    const dias = Math.floor(diferencia / (1000*60*60*24));
+    const horas = Math.floor((diferencia / (1000*60*60)) % 24);
+    const minutos = Math.floor((diferencia / (1000*60)) % 60);
+    const segundos = Math.floor((diferencia / 1000) % 60);
+
+    const contador = document.getElementById("contador");
+
+    contador.innerHTML =
+        `${dias} días, ${horas} horas, ${minutos} minutos y ${segundos} segundos 💙`;
+
+    contador.classList.add("flash");
+    setTimeout(()=>contador.classList.remove("flash"),200);
+}
+
+setInterval(actualizarTiempo,1000);
+actualizarTiempo();
+
+function crearEstrella(){
+    const estrella = document.createElement("div");
+    estrella.classList.add("starRain");
+    estrella.style.left = Math.random()*100 + "vw";
+    estrella.style.animationDuration = (2 + Math.random()*2) + "s";
+    document.body.appendChild(estrella);
+    setTimeout(()=>estrella.remove(),4000);
+}
+
+function iniciarEstrellas(){
+    setInterval(crearEstrella,150);
+}
+
+</script>
+
+</body>
+</html>

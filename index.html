@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Feliz Cumpleaños</title>
+
+<style>
+body{
+    background-color:#E6CCFF;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+    font-family:"Brush Script MT", cursive;
+    text-align:center;
+}
+
+h1{
+    color:#4B0082;
+    font-size:40px;
+}
+
+.boton{
+    background-color:#B57EDC;
+    border:none;
+    padding:15px 30px;
+    border-radius:15px;
+    cursor:pointer;
+    color:white;
+    font-size:20px;
+}
+
+.boton:hover{
+    background-color:#9B59B6;
+}
+</style>
+</head>
+
+<body>
+
+<div>
+    <h1>Feliz Cumpleaños Mi Princesa Azul 💜</h1>
+    <br><br><br>
+
+    <button class="boton" onclick="entrar()">Entrar 💙</button>
+
+    <audio id="musica">
+        <source src="Billie eilish.mp4" type="audio/mp4">
+    </audio>
+</div>
+
+<script>
+function entrar(){
+    const audio = document.getElementById("musica");
+    audio.play();
+
+    // Guardamos que la música debe seguir
+    localStorage.setItem("musicaActiva","true");
+
+    setTimeout(()=>{
+        window.location.href="style.html";
+    },600);
+}
+</script>
+
+</body>
+</html>

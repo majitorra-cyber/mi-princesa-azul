@@ -1,0 +1,242 @@
+<!DOCTYPE html> 
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Juego Animales y Música</title>
+
+<!-- Librería para convertir en imagen -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+<style>
+body{
+    background-color:#D6EAF8;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    margin:0;
+    font-family:cursive;
+}
+
+.contenedor{
+    background:#E8DAEF;
+    padding:30px;
+    border-radius:20px;
+    width:500px;
+    text-align:center;
+    box-shadow:0 0 20px rgba(0,0,0,0.15);
+}
+
+button{
+    display:block;
+    width:100%;
+    margin:8px 0;
+    padding:10px;
+    border:none;
+    border-radius:15px;
+    background:#AED6F1;
+    cursor:pointer;
+    font-family:cursive;
+}
+
+button:hover{
+    background:#85C1E9;
+}
+
+.correcta{ background-color:#A9DFBF !important; }
+.incorrecta{ background-color:#F5B7B1 !important; }
+
+.carta, .ticket{
+    background:#EBF5FB;
+    padding:20px;
+    border-radius:15px;
+    margin-top:15px;
+    white-space:pre-line;
+}
+
+.ticket{
+    border:2px dashed #5DADE2;
+    font-size:18px;
+    color:#5DADE2;
+}
+</style>
+</head>
+
+<body>
+
+<!-- 🎵 MUSICA DE FONDO -->
+<audio autoplay loop>
+    <source src="Milo J.mp4" type="audio/mp4">
+</audio>
+
+<div class="contenedor" id="juego">
+    <h2 id="pregunta"></h2>
+    <div id="opciones"></div>
+    <p id="puntaje">Puntos: 0</p>
+</div>
+
+<script>
+
+const preguntas = [
+{p:"¿Que animal vive para siempre con su pareja?",o:["León","Pinguino","Caballo"],c:1},
+{p:"¿Animal marino más grande?",o:["Orca","Ballena azul","Tiburón"],c:1},
+{p:"¿Cual animal me parezco?",o:["Gato","Dinosaurio","Oso"],c:0},
+{p:"¿Mamífero marino?",o:["Ballena","Pulpo","Pez"],c:0},
+{p:"¿Que apodo le dijo Amity a luz?",o:["Batatita","Luci","Humana"],c:0},
+{p:"¿Un Pinguino que le da como ofrenda de amor a la pareja deseada?",o:["Pieda redonda","Pescado","Un pedazo de hielo"],c:0},
+{p:"¿Que animal marino es el mas odiado por lo q hace?",o:["Delfin","Foca","Tiburon espada"],c:0},
+{p:"¿Que cancion me hace llorar?",o:["NIÑO","En El Ritz","Lunch"],c:0},
+{p:"¿Animal en peligro de extinción?",o:["Pandas","Gallina","Perro"],c:0},
+{p:"¿Mi género musical favorito?",o:["Pop en ingles","Rock","Trap"],c:0},
+{p:"¿Pelicula que no terminamos de ver?",o:["Crush","FNAF","Fuerza trueno"],c:0},
+{p:"¿Como le dice luz a Amity?",o:["Amity","Mi bruja","Bligth"],c:0},
+{p:"¿Animal al que le tengo mas miedo?",o:["Mantis","Cucaracha","León"],c:0},
+{p:"¿Animal del océano favorito?",o:["Tiburón","Orca","Delfin"],c:0},
+{p:"¿Frio o calor?",o:["Frio","Calor","Ambiente"],c:0}
+];
+
+let actual=0;
+let puntos=0;
+
+function cargar(){
+    document.getElementById("pregunta").textContent=preguntas[actual].p;
+    let div=document.getElementById("opciones");
+    div.innerHTML="";
+    
+    preguntas[actual].o.forEach((texto,i)=>{
+        let btn=document.createElement("button");
+        btn.textContent=texto;
+        btn.onclick=()=>responder(i,btn);
+        div.appendChild(btn);
+    });
+}
+
+function responder(i,btn){
+    let botones=document.querySelectorAll("#opciones button");
+    
+    botones.forEach((b,index)=>{
+        b.disabled=true;
+        if(index===preguntas[actual].c){
+            b.classList.add("correcta");
+        }
+    });
+
+    if(i===preguntas[actual].c){
+        puntos+=10;
+    }else{
+        btn.classList.add("incorrecta");
+    }
+
+    document.getElementById("puntaje").textContent="Puntos: "+puntos;
+
+    setTimeout(()=>{
+        actual++;
+        if(actual<preguntas.length){
+            cargar();
+        }else{
+            mostrarTienda();
+        }
+    },1000);
+}
+
+function mostrarTienda(){
+    let cont=document.getElementById("juego");
+    cont.innerHTML="<h2>Tienda 🛍️</h2><p>Tienes "+puntos+" puntos</p>";
+
+    crearBotonTienda("💌 Carta especial (30 pts)",30,mostrarCarta);
+    crearBotonTienda("🎵 Lista de canciones (40 pts)",40,mostrarCanciones);
+    crearBotonTienda("🎟️ Ticket sorpresa (50 pts)",50,mostrarTicket);
+}
+
+function crearBotonTienda(texto,costo,accion){
+    let btn=document.createElement("button");
+    btn.textContent=texto;
+    btn.onclick=function(){
+        if(puntos>=costo){
+            puntos-=costo;
+            accion();
+        }else{
+            alert("No tienes suficientes puntos 💙");
+        }
+    };
+    document.getElementById("juego").appendChild(btn);
+}
+
+function botonVolver(){
+    let btn=document.createElement("button");
+    btn.textContent="⬅️ Volver a la tienda";
+    btn.onclick=mostrarTienda;
+    return btn;
+}
+
+function descargarComoImagen(elementoID,nombre){
+    html2canvas(document.getElementById(elementoID)).then(canvas=>{
+        let enlace=document.createElement("a");
+        enlace.download=nombre;
+        enlace.href=canvas.toDataURL("image/png");
+        enlace.click();
+    });
+}
+
+function mostrarCarta(){
+    let cont=document.getElementById("juego");
+    cont.innerHTML="<h2>💌 Carta Especial</h2><p>Puntos restantes: "+puntos+"</p>";
+
+    let carta=document.createElement("div");
+    carta.className="carta";
+    carta.id="areaCarta";
+    carta.innerText=`Perdoname por todo lo malo que te hize sentir, pensar, o si te trate mal o si la cague, perdon.
+
+Eres una persona excelente y enserio agradezco por que estas al lado mio aguantandome mis bobadas, mis celos, mis enojos, tristezas, estres, todo.
+
+te amo demasiado y nunca te dejare sin importar cuanto tiempo pase, cuantos poblemas transcurran, Te amo enserio que si mi princesa azul.`;
+
+    let descargar=document.createElement("button");
+    descargar.textContent="Descargar carta como imagen";
+    descargar.onclick=function(){
+        descargarComoImagen("areaCarta","CartaEspecial.png");
+    };
+
+    cont.append(carta,descargar,botonVolver());
+}
+
+function mostrarCanciones(){
+    let cont=document.getElementById("juego");
+    cont.innerHTML="<h2>🎵 Tu Playlist Especial</h2><p>Puntos restantes: "+puntos+"</p>";
+
+    let lista=document.createElement("div");
+    lista.className="carta";
+    lista.innerHTML=
+    "• BIRDS OF A FEATHER - Billie Eilish<br>"+
+    "• PERMITE - ÁNGEL ORTEGA<br>"+
+    "• Eres - Café Tacvba<br>"+
+    "• M.A.I - MILO J<br>"+
+    "• OJALA - MILO J";
+
+    cont.append(lista,botonVolver());
+}
+
+function mostrarTicket(){
+    let cont=document.getElementById("juego");
+    cont.innerHTML="<p>Puntos restantes: "+puntos+"</p>";
+
+    let ticket=document.createElement("div");
+    ticket.className="ticket";
+    ticket.id="areaTicket";
+    ticket.innerHTML="🎟️ Boleto para que me pidas todo lo que quieras.<br>(Vencimiento: nunca) 💙";
+
+    let descargar=document.createElement("button");
+    descargar.textContent="Descargar ticket como imagen";
+    descargar.onclick=function(){
+        descargarComoImagen("areaTicket","TicketEspecial.png");
+    };
+
+    cont.append(ticket,descargar,botonVolver());
+}
+
+cargar();
+
+</script>
+
+</body>
+</html>
